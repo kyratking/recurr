@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/theme/theme-provider";
 import { THEME_BOOTSTRAP } from "@/theme/theme-script";
+import { AppShell } from "@/components/app-shell";
 
 export const metadata: Metadata = {
   title: "Recurr",
@@ -19,7 +20,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <AppShell>{children}</AppShell>
+        </ThemeProvider>
       </body>
     </html>
   );
