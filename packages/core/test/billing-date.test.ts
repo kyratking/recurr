@@ -71,3 +71,35 @@ describe("nthOccurrence — clamp rule", () => {
     expect(occ(daily, 2)).toBe("2024-03-01");
   });
 });
+
+describe("nthOccurrence — n validation", () => {
+  const jan31Monthly: BillingCycle = {
+    anchorDate: "2024-01-31",
+    intervalUnit: "month",
+    intervalCount: 1,
+  };
+
+  test("throws on a fractional n", () => {
+    expect(() => nthOccurrence(jan31Monthly, 1.5)).toThrow(
+      /non-negative integer/,
+    );
+  });
+
+  test("throws on NaN n", () => {
+    expect(() => nthOccurrence(jan31Monthly, NaN)).toThrow(
+      /non-negative integer/,
+    );
+  });
+
+  test("throws on Infinity n", () => {
+    expect(() => nthOccurrence(jan31Monthly, Infinity)).toThrow(
+      /non-negative integer/,
+    );
+  });
+
+  test("throws on a negative n", () => {
+    expect(() => nthOccurrence(jan31Monthly, -1)).toThrow(
+      /non-negative integer/,
+    );
+  });
+});
