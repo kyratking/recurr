@@ -22,6 +22,10 @@
         "@types/luxon": "3.4.2",
       },
     },
+    "packages/fx": {
+      "name": "@subtracker/fx",
+      "version": "0.0.0",
+    },
     "packages/store": {
       "name": "@subtracker/store",
       "version": "0.0.0",
@@ -38,6 +42,8 @@
     "@subtracker/catalog": ["@subtracker/catalog@workspace:packages/catalog"],
 
     "@subtracker/core": ["@subtracker/core@workspace:packages/core"],
+
+    "@subtracker/fx": ["@subtracker/fx@workspace:packages/fx"],
 
     "@subtracker/store": ["@subtracker/store@workspace:packages/store"],
 
