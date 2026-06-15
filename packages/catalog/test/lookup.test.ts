@@ -30,13 +30,23 @@ describe("searchServices", () => {
   });
 
   test("ranks prefix matches ahead of mere substring matches", () => {
+    // "YouTube Premium" is the only name starting with "y"; "Disney+" merely
+    // contains it, so YouTube must rank first and the substring match follows.
     const results = searchServices("y");
     expect(results[0]?.id).toBe("youtube-premium");
-    expect(results.length).toBeGreaterThan(1);
+    expect(results.map((s) => s.id)).toContain("disney-plus");
   });
 
   test("respects the limit", () => {
     expect(searchServices("o", 2)).toHaveLength(2);
+  });
+
+  test("the limit is applied after ranking, keeping prefix matches", () => {
+    // "Spotify" starts with "sp"; no other name does. Even with limit 1 the
+    // prefix match must survive over any substring match.
+    const results = searchServices("sp", 1);
+    expect(results).toHaveLength(1);
+    expect(results[0]?.id).toBe("spotify");
   });
 
   test("returns an empty array for a blank query", () => {
