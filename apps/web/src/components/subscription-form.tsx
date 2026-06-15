@@ -10,6 +10,7 @@ import { getRepo } from "@/data/db";
 import { CURRENCIES } from "@/lib/currencies";
 import { STATUSES, statusLabel } from "@/lib/status";
 import { ServiceCombobox } from "./service-combobox";
+import { InfoHint } from "./info-hint";
 
 const UNITS: IntervalUnit[] = ["day", "week", "month", "year"];
 
@@ -201,9 +202,15 @@ export function SubscriptionForm({ initial, onSaved }: SubscriptionFormProps) {
       </div>
 
       <div className={field}>
-        <label className={labelCls} htmlFor="anchorDate">
-          Anchor date
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label className={labelCls} htmlFor="anchorDate">
+            Anchor date
+          </label>
+          <InfoHint
+            label="What is the anchor date?"
+            text="The day you're billed — charges repeat from this date (e.g. the 15th every month). What matters is the day, not that it's the start; a past date is fine, and your next charge is calculated automatically."
+          />
+        </div>
         <input
           id="anchorDate"
           type="date"
