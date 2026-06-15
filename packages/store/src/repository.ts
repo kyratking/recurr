@@ -125,4 +125,15 @@ export class SubscriptionRepository {
     await this.db.subscriptions.put(merged);
     return merged;
   }
+
+  async setStatus(
+    id: string,
+    status: SubscriptionStatus,
+  ): Promise<Subscription> {
+    return this.update(id, { status });
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.db.subscriptions.delete(id);
+  }
 }

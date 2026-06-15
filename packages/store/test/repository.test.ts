@@ -157,3 +157,26 @@ describe("SubscriptionRepository.list / update", () => {
     ).rejects.toThrow(/anchorDate/);
   });
 });
+
+describe("SubscriptionRepository.setStatus / remove", () => {
+  test("setStatus() changes status and advances updatedAt", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    const paused = await repo.setStatus(created.id, "paused");
+    expect(paused.status).toBe("paused");
+    expect(paused.updatedAt > created.updatedAt).toBe(true);
+  });
+
+  test("remove() deletes a subscription", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    await repo.remove(created.id);
+    expect(await repo.get(created.id)).toBeUndefined();
+    expect(await repo.list()).toHaveLength(0);
+  });
+
+  test("remove() of an unknown id is a no-op (does not throw)", async () => {
+    const repo = makeRepo(fakeDeps());
+    await expect(repo.remove("nope")).resolves.toBeUndefined();
+  });
+});
