@@ -38,3 +38,61 @@ export function nthOccurrence(cycle: BillingCycle, n: number): string {
   }
   return iso;
 }
+
+/** Rough days-per-occurrence, used only to seed the search. */
+function approxUnitDays(cycle: BillingCycle): number {
+  const base =
+    cycle.intervalUnit === "day"
+      ? 1
+      : cycle.intervalUnit === "week"
+        ? 7
+        : cycle.intervalUnit === "month"
+          ? 30.44
+          : 365.25;
+  return base * cycle.intervalCount;
+}
+
+/** Smallest n such that nthOccurrence(cycle, n) is on/after `from`. */
+function firstNOnOrAfter(cycle: BillingCycle, from: DateTime): number {
+  const anchor = parseAnchor(cycle.anchorDate);
+  const fromMs = from.toMillis();
+
+  let n = 0;
+  const diffDays = from.diff(anchor, "days").days;
+  if (diffDays > 0) {
+    n = Math.max(0, Math.floor(diffDays / approxUnitDays(cycle)) - 2);
+  }
+
+  const occMs = (k: number) => parseAnchor(nthOccurrence(cycle, k)).toMillis();
+
+  // Correct downward if the estimate overshot, then upward until on/after.
+  while (n > 0 && occMs(n - 1) >= fromMs) n -= 1;
+  while (occMs(n) < fromMs) n += 1;
+  return n;
+}
+
+/** The earliest charge date on or after `from` (inclusive). */
+export function nextChargeOnOrAfter(cycle: BillingCycle, from: string): string {
+  validateCycle(cycle);
+  const fromDT = parseAnchor(from);
+  return nthOccurrence(cycle, firstNOnOrAfter(cycle, fromDT));
+}
+
+/** The next `count` charge dates starting on or after `from` (inclusive). */
+export function upcomingCharges(
+  cycle: BillingCycle,
+  from: string,
+  count: number,
+): string[] {
+  validateCycle(cycle);
+  if (!Number.isInteger(count) || count < 1) {
+    throw new Error(`count must be a positive integer, got ${count}`);
+  }
+  const fromDT = parseAnchor(from);
+  const start = firstNOnOrAfter(cycle, fromDT);
+  const out: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    out.push(nthOccurrence(cycle, start + i));
+  }
+  return out;
+}

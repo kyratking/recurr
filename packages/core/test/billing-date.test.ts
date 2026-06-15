@@ -1,5 +1,9 @@
 import { describe, test, expect } from "bun:test";
-import { nthOccurrence } from "../src/billing/billing-date";
+import {
+  nthOccurrence,
+  nextChargeOnOrAfter,
+  upcomingCharges,
+} from "../src/billing/billing-date";
 import type { BillingCycle } from "../src/billing/types";
 
 function occ(cycle: BillingCycle, n: number): string {
@@ -101,5 +105,57 @@ describe("nthOccurrence — n validation", () => {
     expect(() => nthOccurrence(jan31Monthly, -1)).toThrow(
       /non-negative integer/,
     );
+  });
+});
+
+describe("nextChargeOnOrAfter", () => {
+  const monthly: BillingCycle = {
+    anchorDate: "2024-01-31",
+    intervalUnit: "month",
+    intervalCount: 1,
+  };
+
+  test("returns the anchor when 'from' is before it", () => {
+    expect(nextChargeOnOrAfter(monthly, "2023-12-01")).toBe("2024-01-31");
+  });
+
+  test("is inclusive — a charge date is its own next charge", () => {
+    expect(nextChargeOnOrAfter(monthly, "2024-03-31")).toBe("2024-03-31");
+  });
+
+  test("returns the next charge after a mid-cycle date", () => {
+    expect(nextChargeOnOrAfter(monthly, "2024-03-01")).toBe("2024-03-31");
+  });
+
+  test("works far in the future without drift", () => {
+    expect(nextChargeOnOrAfter(monthly, "2030-02-15")).toBe("2030-02-28");
+  });
+});
+
+describe("upcomingCharges", () => {
+  const monthly: BillingCycle = {
+    anchorDate: "2024-01-31",
+    intervalUnit: "month",
+    intervalCount: 1,
+  };
+
+  test("returns the next N charge dates starting on/after 'from'", () => {
+    expect(upcomingCharges(monthly, "2024-02-01", 4)).toEqual([
+      "2024-02-29",
+      "2024-03-31",
+      "2024-04-30",
+      "2024-05-31",
+    ]);
+  });
+
+  test("includes 'from' itself when it is a charge date", () => {
+    expect(upcomingCharges(monthly, "2024-01-31", 2)).toEqual([
+      "2024-01-31",
+      "2024-02-29",
+    ]);
+  });
+
+  test("rejects a non-positive count", () => {
+    expect(() => upcomingCharges(monthly, "2024-02-01", 0)).toThrow(/count/);
   });
 });
