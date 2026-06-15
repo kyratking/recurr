@@ -2,4 +2,4 @@
 exact = true
 
 [test]
-preload = ["./packages/store/test/setup.ts"]
+preload = ["./test/setup.ts"]
