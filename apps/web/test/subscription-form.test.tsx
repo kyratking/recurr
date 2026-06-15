@@ -23,7 +23,7 @@ describe("SubscriptionForm (create)", () => {
     let saved = false;
     render(<SubscriptionForm onSaved={() => (saved = true)} />);
 
-    fireEvent.change(screen.getByRole("combobox"), {
+    fireEvent.change(screen.getByRole("combobox", { name: "Name" }), {
       target: { value: "Netflix" },
     });
     fill("Cost", "15.49");

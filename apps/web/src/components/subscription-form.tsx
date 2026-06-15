@@ -107,6 +107,7 @@ export function SubscriptionForm({ initial, onSaved }: SubscriptionFormProps) {
           Name
         </label>
         <ServiceCombobox
+          id="name"
           value={name}
           onChange={(v) => {
             setName(v);
@@ -140,6 +141,7 @@ export function SubscriptionForm({ initial, onSaved }: SubscriptionFormProps) {
           <input
             id="cost"
             type="number"
+            min="0"
             step="0.01"
             className={inputCls}
             value={cost}
@@ -152,7 +154,6 @@ export function SubscriptionForm({ initial, onSaved }: SubscriptionFormProps) {
           </label>
           <select
             id="currency"
-            role="listbox"
             className={inputCls}
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
@@ -186,7 +187,6 @@ export function SubscriptionForm({ initial, onSaved }: SubscriptionFormProps) {
           </label>
           <select
             id="intervalUnit"
-            role="listbox"
             className={inputCls}
             value={intervalUnit}
             onChange={(e) => setIntervalUnit(e.target.value as IntervalUnit)}
@@ -220,7 +220,6 @@ export function SubscriptionForm({ initial, onSaved }: SubscriptionFormProps) {
           </label>
           <select
             id="status"
-            role="listbox"
             className={inputCls}
             value={status}
             onChange={(e) => setStatus(e.target.value as SubscriptionStatus)}

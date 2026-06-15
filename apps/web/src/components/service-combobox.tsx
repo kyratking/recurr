@@ -4,12 +4,14 @@ import { searchServices } from "@subtracker/catalog";
 import type { CatalogService } from "@subtracker/catalog";
 
 interface ServiceComboboxProps {
+  id?: string;
   value: string;
   onChange: (name: string) => void;
   onSelectService: (svc: CatalogService) => void;
 }
 
 export function ServiceCombobox({
+  id,
   value,
   onChange,
   onSelectService,
@@ -20,6 +22,7 @@ export function ServiceCombobox({
   return (
     <div className="relative">
       <input
+        id={id}
         role="combobox"
         aria-expanded={open && results.length > 0}
         aria-autocomplete="list"
