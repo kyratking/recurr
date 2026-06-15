@@ -1,5 +1,5 @@
 export type { BillingCycle, IntervalUnit } from "./billing/types";
-export { validateCycle, parseAnchor } from "./billing/validate";
+export { validateCycle } from "./billing/validate";
 export {
   nthOccurrence,
   nextChargeOnOrAfter,

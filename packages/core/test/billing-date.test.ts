@@ -130,6 +130,12 @@ describe("nextChargeOnOrAfter", () => {
   test("works far in the future without drift", () => {
     expect(nextChargeOnOrAfter(monthly, "2030-02-15")).toBe("2030-02-28");
   });
+
+  test("throws on an invalid 'from' date", () => {
+    expect(() => nextChargeOnOrAfter(monthly, "not-a-date")).toThrow(
+      /anchorDate/,
+    );
+  });
 });
 
 describe("upcomingCharges", () => {
