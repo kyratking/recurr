@@ -1,0 +1,92 @@
+import "fake-indexeddb/auto";
+import { describe, test, expect } from "bun:test";
+import { SubTrackerDB } from "../src/db";
+import { SubscriptionRepository } from "../src/repository";
+import type { NewSubscription, RepoDeps } from "../src/types";
+
+/** An increasing clock so updatedAt strictly advances; ids are sequential. */
+function fakeDeps(): RepoDeps {
+  let t = Date.UTC(2024, 0, 1, 0, 0, 0);
+  let n = 0;
+  return {
+    now: () => new Date((t += 1000)).toISOString(),
+    genId: () => `id-${++n}`,
+  };
+}
+
+function makeRepo(deps?: Partial<RepoDeps>) {
+  const db = new SubTrackerDB(`repo-${crypto.randomUUID()}`);
+  return new SubscriptionRepository(db, deps);
+}
+
+const sample: NewSubscription = {
+  name: "Netflix",
+  cost: 15.49,
+  currency: "USD",
+  intervalUnit: "month",
+  intervalCount: 1,
+  anchorDate: "2024-01-31",
+  category: "Streaming",
+};
+
+describe("SubscriptionRepository.create / get", () => {
+  test("creates a record with id, defaults, seeded cost history, and equal timestamps", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+
+    expect(created.id).toBe("id-1");
+    expect(created.status).toBe("active");
+    expect(created.reminderConfig).toEqual({ enabled: false, daysBefore: 3 });
+    expect(created.costHistory).toEqual([
+      { cost: 15.49, currency: "USD", effectiveFrom: "2024-01-31" },
+    ]);
+    expect(created.createdAt).toBe(created.updatedAt);
+  });
+
+  test("round-trips through get()", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    const fetched = await repo.get(created.id);
+    expect(fetched).toEqual(created);
+  });
+
+  test("get() returns undefined for an unknown id", async () => {
+    const repo = makeRepo(fakeDeps());
+    expect(await repo.get("nope")).toBeUndefined();
+  });
+
+  test("honours a provided status and reminderConfig", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create({
+      ...sample,
+      status: "trial",
+      trialEndDate: "2024-02-14",
+      reminderConfig: { enabled: true, daysBefore: 7 },
+    });
+    expect(created.status).toBe("trial");
+    expect(created.trialEndDate).toBe("2024-02-14");
+    expect(created.reminderConfig).toEqual({ enabled: true, daysBefore: 7 });
+  });
+
+  test("rejects an empty name", async () => {
+    const repo = makeRepo(fakeDeps());
+    await expect(repo.create({ ...sample, name: "  " })).rejects.toThrow(/name/);
+  });
+
+  test("rejects a negative cost", async () => {
+    const repo = makeRepo(fakeDeps());
+    await expect(repo.create({ ...sample, cost: -1 })).rejects.toThrow(/cost/);
+  });
+
+  test("rejects an empty currency", async () => {
+    const repo = makeRepo(fakeDeps());
+    await expect(repo.create({ ...sample, currency: "" })).rejects.toThrow(/currency/);
+  });
+
+  test("rejects an invalid billing cycle (delegates to core)", async () => {
+    const repo = makeRepo(fakeDeps());
+    await expect(
+      repo.create({ ...sample, anchorDate: "2024-13-40" }),
+    ).rejects.toThrow(/anchorDate/);
+  });
+});
