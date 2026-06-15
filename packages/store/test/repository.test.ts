@@ -89,6 +89,13 @@ describe("SubscriptionRepository.create / get", () => {
       repo.create({ ...sample, anchorDate: "2024-13-40" }),
     ).rejects.toThrow(/anchorDate/);
   });
+
+  test("create() rejects an invalid status string", async () => {
+    const repo = makeRepo(fakeDeps());
+    await expect(
+      repo.create({ ...sample, status: "deleted" as never }),
+    ).rejects.toThrow(/invalid status/);
+  });
 });
 
 describe("SubscriptionRepository.list / update", () => {
@@ -125,7 +132,7 @@ describe("SubscriptionRepository.list / update", () => {
       effectiveFrom: "2024-01-31",
     });
     expect(updated.costHistory[1]?.cost).toBe(17.99);
-    expect(updated.costHistory[1]?.effectiveFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(updated.costHistory[1]?.effectiveFrom).toBe("2024-01-01");
   });
 
   test("update() appends a cost-history entry when the currency changes", async () => {
@@ -155,6 +162,14 @@ describe("SubscriptionRepository.list / update", () => {
     await expect(
       repo.update(created.id, { anchorDate: "2024-02-30" }),
     ).rejects.toThrow(/anchorDate/);
+  });
+
+  test("update() rejects an invalid status string", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    await expect(
+      repo.update(created.id, { status: "deleted" as never }),
+    ).rejects.toThrow(/invalid status/);
   });
 });
 

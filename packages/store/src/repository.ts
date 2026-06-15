@@ -16,6 +16,20 @@ const defaultDeps: RepoDeps = {
 
 const defaultReminder = { enabled: false, daysBefore: 3 } as const;
 
+const VALID_STATUSES: readonly SubscriptionStatus[] = [
+  "active",
+  "trial",
+  "paused",
+  "cancelled",
+];
+
+/** Guards a status value that may have arrived untyped (cast / deserialized JSON). */
+function assertValidStatus(status: string | undefined): void {
+  if (status !== undefined && !VALID_STATUSES.includes(status as SubscriptionStatus)) {
+    throw new Error(`invalid status: ${status}`);
+  }
+}
+
 /** Validate the fields that make up a billing cycle, plus money/name fields. */
 function assertValidFields(s: {
   name: string;
@@ -54,6 +68,7 @@ export class SubscriptionRepository {
 
   async create(input: NewSubscription): Promise<Subscription> {
     assertValidFields(input);
+    assertValidStatus(input.status);
 
     const ts = this.deps.now();
     const record: Subscription = {
@@ -102,12 +117,16 @@ export class SubscriptionRepository {
 
     const merged: Subscription = { ...existing, ...patch };
     assertValidFields(merged);
+    assertValidStatus(patch.status);
 
     const ts = this.deps.now();
     const costChanged = patch.cost !== undefined && patch.cost !== existing.cost;
     const currencyChanged =
       patch.currency !== undefined && patch.currency !== existing.currency;
 
+    // Append-only history. Multiple changes on the same calendar day produce
+    // multiple entries sharing one effectiveFrom; the last entry is the
+    // effective price. A future price-hike feature should treat it that way.
     if (costChanged || currencyChanged) {
       merged.costHistory = [
         ...existing.costHistory,
