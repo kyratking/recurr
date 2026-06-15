@@ -158,4 +158,28 @@ describe("upcomingCharges", () => {
   test("rejects a non-positive count", () => {
     expect(() => upcomingCharges(monthly, "2024-02-01", 0)).toThrow(/count/);
   });
+
+  test("rejects a fractional count", () => {
+    expect(() => upcomingCharges(monthly, "2024-02-01", 1.5)).toThrow(/count/);
+  });
+});
+
+describe("weekly cycle projections", () => {
+  const weekly: BillingCycle = {
+    anchorDate: "2024-01-01",
+    intervalUnit: "week",
+    intervalCount: 1,
+  };
+
+  test("nextChargeOnOrAfter advances to the next weekly charge", () => {
+    expect(nextChargeOnOrAfter(weekly, "2024-01-10")).toBe("2024-01-15");
+  });
+
+  test("upcomingCharges lists consecutive weekly charges", () => {
+    expect(upcomingCharges(weekly, "2024-01-10", 3)).toEqual([
+      "2024-01-15",
+      "2024-01-22",
+      "2024-01-29",
+    ]);
+  });
 });

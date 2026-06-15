@@ -60,6 +60,8 @@ function firstNOnOrAfter(cycle: BillingCycle, from: DateTime): number {
   let n = 0;
   const diffDays = from.diff(anchor, "days").days;
   if (diffDays > 0) {
+    // Subtract 2 to bias toward the cheaper up-loop; the correction loops
+    // below fix any remaining off-by-one in either direction.
     n = Math.max(0, Math.floor(diffDays / approxUnitDays(cycle)) - 2);
   }
 
