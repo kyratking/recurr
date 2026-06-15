@@ -90,3 +90,70 @@ describe("SubscriptionRepository.create / get", () => {
     ).rejects.toThrow(/anchorDate/);
   });
 });
+
+describe("SubscriptionRepository.list / update", () => {
+  test("list() returns all stored subscriptions", async () => {
+    const repo = makeRepo(fakeDeps());
+    await repo.create(sample);
+    await repo.create({ ...sample, name: "Spotify" });
+    const all = await repo.list();
+    expect(all).toHaveLength(2);
+    expect(all.map((s) => s.name).sort()).toEqual(["Netflix", "Spotify"]);
+  });
+
+  test("update() merges a patch and advances updatedAt", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    const updated = await repo.update(created.id, { name: "Netflix Premium" });
+
+    expect(updated.name).toBe("Netflix Premium");
+    expect(updated.createdAt).toBe(created.createdAt);
+    expect(updated.updatedAt > created.updatedAt).toBe(true);
+    expect(updated.costHistory).toEqual(created.costHistory);
+  });
+
+  test("update() appends a cost-history entry when the price changes", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    const updated = await repo.update(created.id, { cost: 17.99 });
+
+    expect(updated.cost).toBe(17.99);
+    expect(updated.costHistory).toHaveLength(2);
+    expect(updated.costHistory[0]).toEqual({
+      cost: 15.49,
+      currency: "USD",
+      effectiveFrom: "2024-01-31",
+    });
+    expect(updated.costHistory[1]?.cost).toBe(17.99);
+    expect(updated.costHistory[1]?.effectiveFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  test("update() appends a cost-history entry when the currency changes", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    const updated = await repo.update(created.id, { currency: "EUR" });
+    expect(updated.costHistory).toHaveLength(2);
+    expect(updated.costHistory[1]).toMatchObject({ cost: 15.49, currency: "EUR" });
+  });
+
+  test("update() persists the change (visible via get)", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    await repo.update(created.id, { notes: "shared with family" });
+    const fetched = await repo.get(created.id);
+    expect(fetched?.notes).toBe("shared with family");
+  });
+
+  test("update() rejects an unknown id", async () => {
+    const repo = makeRepo(fakeDeps());
+    await expect(repo.update("nope", { name: "X" })).rejects.toThrow(/not found/);
+  });
+
+  test("update() re-validates: rejects an invalid anchorDate", async () => {
+    const repo = makeRepo(fakeDeps());
+    const created = await repo.create(sample);
+    await expect(
+      repo.update(created.id, { anchorDate: "2024-02-30" }),
+    ).rejects.toThrow(/anchorDate/);
+  });
+});

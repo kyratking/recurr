@@ -89,4 +89,40 @@ export class SubscriptionRepository {
   async get(id: string): Promise<Subscription | undefined> {
     return this.db.subscriptions.get(id);
   }
+
+  async list(): Promise<Subscription[]> {
+    return this.db.subscriptions.toArray();
+  }
+
+  async update(id: string, patch: SubscriptionPatch): Promise<Subscription> {
+    const existing = await this.db.subscriptions.get(id);
+    if (!existing) {
+      throw new Error(`subscription not found: ${id}`);
+    }
+
+    const merged: Subscription = { ...existing, ...patch };
+    assertValidFields(merged);
+
+    const ts = this.deps.now();
+    const costChanged = patch.cost !== undefined && patch.cost !== existing.cost;
+    const currencyChanged =
+      patch.currency !== undefined && patch.currency !== existing.currency;
+
+    if (costChanged || currencyChanged) {
+      merged.costHistory = [
+        ...existing.costHistory,
+        {
+          cost: merged.cost,
+          currency: merged.currency,
+          effectiveFrom: ts.slice(0, 10),
+        },
+      ];
+    } else {
+      merged.costHistory = existing.costHistory;
+    }
+
+    merged.updatedAt = ts;
+    await this.db.subscriptions.put(merged);
+    return merged;
+  }
 }
