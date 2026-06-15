@@ -14,6 +14,7 @@ import type {
   ReminderConfig,
   CostHistoryEntry,
   RepoDeps,
+  IntervalUnit,
 } from "@subtracker/store";
 
 describe("public API surface", () => {
@@ -40,7 +41,8 @@ describe("public API surface", () => {
     const _entry: CostHistoryEntry = { cost: 1, currency: "USD", effectiveFrom: "2024-01-01" };
     const _deps: Partial<RepoDeps> = {};
     const _sub: Subscription = created;
-    expect([_patch, _status, _reminder, _entry, _deps, _sub]).toBeDefined();
+    const _unit: IntervalUnit = "month";
+    expect([_patch, _status, _reminder, _entry, _deps, _sub, _unit]).toBeDefined();
     db.close();
   });
 });
