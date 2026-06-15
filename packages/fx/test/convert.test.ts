@@ -38,4 +38,13 @@ describe("convert", () => {
   test("unknown source currency falls back to the original amount", () => {
     expect(convert(100, "XYZ", "USD", T)).toEqual({ amount: 100, fallback: true });
   });
+
+  test("zero amount converts to zero", () => {
+    expect(convert(0, "USD", "EUR", T)).toEqual({ amount: 0, fallback: false });
+  });
+
+  test("a non-positive rate in a custom table falls back instead of producing Infinity", () => {
+    const broken = { base: "USD", asOf: "2026-06-01", rates: { USD: 1, ZZZ: 0 } };
+    expect(convert(10, "ZZZ", "USD", broken)).toEqual({ amount: 10, fallback: true });
+  });
 });
