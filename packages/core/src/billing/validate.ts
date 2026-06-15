@@ -5,6 +5,9 @@ const UNITS: readonly IntervalUnit[] = ["day", "week", "month", "year"];
 
 /** Parse a `YYYY-MM-DD` calendar date in UTC. Throws on invalid input. */
 export function parseAnchor(anchorDate: string): DateTime {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(anchorDate)) {
+    throw new Error(`Invalid anchorDate: ${anchorDate}`);
+  }
   const dt = DateTime.fromISO(anchorDate, { zone: "utc" });
   if (!dt.isValid) {
     throw new Error(`Invalid anchorDate: ${anchorDate}`);

@@ -36,4 +36,16 @@ describe("validateCycle", () => {
       /anchorDate/,
     );
   });
+
+  test("rejects ISO week-date format", () => {
+    expect(() => validateCycle({ ...valid, anchorDate: "2024-W05-1" })).toThrow(
+      /anchorDate/,
+    );
+  });
+
+  test("rejects a datetime string", () => {
+    expect(() =>
+      validateCycle({ ...valid, anchorDate: "2024-01-31T00:00:00" }),
+    ).toThrow(/anchorDate/);
+  });
 });
