@@ -60,3 +60,14 @@ export function upcomingList(
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, count);
 }
+
+/** Group charges by day-of-month, preserving input order within each day. */
+export function groupByDay(charges: DayCharge[]): Map<number, DayCharge[]> {
+  const map = new Map<number, DayCharge[]>();
+  for (const c of charges) {
+    const list = map.get(c.day) ?? [];
+    list.push(c);
+    map.set(c.day, list);
+  }
+  return map;
+}

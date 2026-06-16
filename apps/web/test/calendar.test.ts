@@ -1,5 +1,6 @@
 import { describe, test, expect } from "bun:test";
-import { chargesForMonth, upcomingList } from "../src/lib/calendar";
+import { chargesForMonth, upcomingList, groupByDay } from "../src/lib/calendar";
+import type { DayCharge } from "../src/lib/calendar";
 import type { Subscription } from "@subtracker/store";
 
 let id = 0;
@@ -68,5 +69,22 @@ describe("upcomingList", () => {
       5,
     );
     expect(list.map((i) => i.name)).toEqual(["A"]);
+  });
+});
+
+describe("groupByDay", () => {
+  test("groups charges by their day, preserving order", () => {
+    const charges: DayCharge[] = [
+      { day: 15, name: "Adobe", cost: 54.99, currency: "USD" },
+      { day: 1, name: "Spotify", cost: 11.99, currency: "USD" },
+      { day: 15, name: "iCloud", cost: 2.99, currency: "USD" },
+    ];
+    const map = groupByDay(charges);
+    expect(map.get(1)?.map((c) => c.name)).toEqual(["Spotify"]);
+    expect(map.get(15)?.map((c) => c.name)).toEqual(["Adobe", "iCloud"]);
+  });
+
+  test("returns an empty map for no charges", () => {
+    expect(groupByDay([]).size).toBe(0);
   });
 });
