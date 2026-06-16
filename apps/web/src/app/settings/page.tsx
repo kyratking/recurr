@@ -12,7 +12,7 @@ export default function SettingsPage() {
       <h1 className="mb-6 text-2xl font-bold">Settings</h1>
 
       <section className="mb-8">
-        <h2 className="mb-2 text-sm font-medium text-[var(--color-muted)]">
+        <h2 className="mb-2 text-sm font-semibold text-[var(--color-muted)]">
           Base currency
         </h2>
         <select
@@ -30,7 +30,7 @@ export default function SettingsPage() {
       </section>
 
       <section className="mb-8">
-        <h2 className="mb-2 text-sm font-medium text-[var(--color-muted)]">
+        <h2 className="mb-2 text-sm font-semibold text-[var(--color-muted)]">
           Appearance
         </h2>
         <button
@@ -42,7 +42,7 @@ export default function SettingsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-sm font-medium text-[var(--color-muted)]">
+        <h2 className="mb-2 text-sm font-semibold text-[var(--color-muted)]">
           Accent
         </h2>
         <div className="flex flex-wrap gap-2">

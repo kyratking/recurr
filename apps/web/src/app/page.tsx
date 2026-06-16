@@ -59,7 +59,7 @@ export default function Home() {
       )}
 
       <section>
-        <h2 className="mb-3 text-sm font-medium text-[var(--color-muted)]">
+        <h2 className="mb-3 text-sm font-semibold text-[var(--color-muted)]">
           Spend by category (annual)
         </h2>
         {d.byCategory.length === 0 ? (
