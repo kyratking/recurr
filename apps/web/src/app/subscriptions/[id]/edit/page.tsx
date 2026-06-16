@@ -15,7 +15,7 @@ export default function EditSubscriptionPage({
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Edit subscription</h1>
+      <h1 className="mb-6 text-2xl font-bold">Edit subscription</h1>
       {sub === undefined ? (
         <p className="text-[var(--color-muted)]">Loading…</p>
       ) : (

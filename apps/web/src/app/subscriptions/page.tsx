@@ -10,7 +10,7 @@ export default function SubscriptionsPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Subscriptions</h1>
+        <h1 className="text-2xl font-bold">Subscriptions</h1>
         <Link
           href="/subscriptions/new"
           className="rounded-lg bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white"

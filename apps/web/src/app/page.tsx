@@ -19,7 +19,7 @@ export default function Home() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <h1 className="text-2xl font-bold">Dashboard</h1>
         <CsvExportButton subscriptions={subs} />
       </div>
 

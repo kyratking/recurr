@@ -9,7 +9,7 @@ export default function SettingsPage() {
   const [base, setBase] = useBaseCurrency();
   return (
     <div className="max-w-md">
-      <h1 className="mb-6 text-2xl font-semibold">Settings</h1>
+      <h1 className="mb-6 text-2xl font-bold">Settings</h1>
 
       <section className="mb-8">
         <h2 className="mb-2 text-sm font-medium text-[var(--color-muted)]">
